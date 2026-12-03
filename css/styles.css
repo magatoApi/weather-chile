@@ -171,6 +171,10 @@ main { padding: 26px 0 10px; display: grid; gap: 22px; }
 .chart-scroll { overflow-x: auto; overflow-y: hidden; cursor: grab; scrollbar-width: thin; scrollbar-color: rgba(15,23,42,.2) transparent; padding-bottom: 6px; }
 .chart-scroll.dragging { cursor: grabbing; user-select: none; }
 .chart-scroll .chart-wrap { min-width: 100%; }
+.chart-frame { position: relative; }
+.axis-pin { position: absolute; top: 0; pointer-events: none; display: none; }
+.axis-pin.left { left: 0; box-shadow: 6px 0 8px -8px rgba(15,23,42,.25); }
+.axis-pin.right { right: 0; box-shadow: -6px 0 8px -8px rgba(15,23,42,.25); }
 .scroll-ctl button:disabled { opacity: .35; cursor: default; }
 
 /* Days */

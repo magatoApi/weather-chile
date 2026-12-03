@@ -350,6 +350,22 @@
     });
   }
 
+  // Copia las zonas de los ejes Y a lienzos fijos para que no se pierdan al desplazar
+  function pinAxes(chart) {
+    if (chart.canvas.id !== "hourlyChart") return;
+    const src = chart.canvas, r = src.width / src.clientWidth, a = chart.chartArea;
+    const parts = [["#hourlyAxisL", 0, a.left], ["#hourlyAxisR", a.right, src.clientWidth - a.right]];
+    for (const [sel, x, w] of parts) {
+      const cv = $(sel); if (w <= 0) continue;
+      cv.width = Math.round(w * r); cv.height = src.height;
+      cv.style.width = w + "px"; cv.style.height = src.clientHeight + "px"; cv.style.display = "block";
+      const ctx = cv.getContext("2d");
+      ctx.fillStyle = "#fcfdfe"; ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.drawImage(src, Math.round(x * r), 0, cv.width, cv.height, 0, 0, cv.width, cv.height);
+    }
+  }
+  Chart.register({ id: "pinAxes", afterRender: pinAxes });
+
   function updateScrollHints() {
     const sc = $("#hourlyScroll");
     $("#hourlyBack").disabled = sc.scrollLeft <= 2;
