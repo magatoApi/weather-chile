@@ -70,9 +70,12 @@
     <!-- HOURLY -->
     <section class="card">
       <div class="card-head">
-        <div><h2>Próximas 48 horas</h2><p class="muted">Temperatura, sensación térmica y probabilidad de lluvia</p></div>
+        <div><h2>Hora a hora</h2><p class="muted">Últimas 24 h y próximas 48 h · temperatura, sensación térmica y probabilidad de lluvia · desliza para recorrer</p></div>
+        <div class="seg scroll-ctl">
+          <button id="hourlyBack" aria-label="Horas anteriores">‹ Anteriores</button><button id="hourlyNow" class="on">Ahora</button><button id="hourlyFwd" aria-label="Horas siguientes">Siguientes ›</button>
+        </div>
       </div>
-      <div class="chart-wrap tall"><canvas id="hourlyChart"></canvas></div>
+      <div class="chart-scroll" id="hourlyScroll"><div class="chart-wrap tall" id="hourlyInner"><canvas id="hourlyChart"></canvas></div></div>
     </section>
 
     <!-- DAILY -->

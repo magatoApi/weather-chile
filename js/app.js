@@ -202,6 +202,11 @@
       hourly: "temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,precipitation_probability,precipitation,weather_code,visibility,uv_index,is_day,soil_moisture_0_to_1cm,soil_moisture_3_to_9cm,soil_moisture_9_to_27cm,soil_moisture_27_to_81cm",
       daily: "weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,daylight_duration,uv_index_max,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,et0_fao_evapotranspiration",
     })),
+    hourlyWindow: (c) => getJSON("https://api.open-meteo.com/v1/forecast?" + qs({
+      latitude: c.lat, longitude: c.lon, timezone: "auto", past_days: 1, forecast_days: 3,
+      current: "temperature_2m",
+      hourly: "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,precipitation,weather_code,is_day",
+    })),
     owm: (c, key) => getJSON("https://api.openweathermap.org/data/2.5/weather?" + qs({ lat: c.lat, lon: c.lon, appid: key, units: "metric", lang: "es" })),
     air: (c) => getJSON("https://air-quality-api.open-meteo.com/v1/air-quality?" + qs({
       latitude: c.lat, longitude: c.lon, timezone: "auto", past_days: 1, forecast_days: 3,
@@ -289,37 +294,85 @@
     $("#sunDot").setAttribute("cy", 95 - 90 * Math.sin(Math.PI * p));
   }
 
-  // ---------- Render: horario ----------
-  function renderHourly(f) {
-    const h = f.hourly; const start = Math.max(0, h.time.findIndex((t) => t >= f.current.time.slice(0, 13) + ":00"));
-    const idx = [...Array(48).keys()].map((i) => i + start).filter((i) => i < h.time.length);
-    const labels = idx.map((i) => { const t = h.time[i]; return t.slice(11, 13) === "00" ? [hhmm(t), cap(fmtDate(t, { weekday: "short" }))] : hhmm(t); });
+  // ---------- Render: horario (24 h atrás + 48 h adelante, desplazable) ----------
+  const PAST_H = 24, NEXT_H = 48, PX_PER_HOUR = 26;
+  let hourlyData = null;
+
+  function renderHourly(hw) {
+    hourlyData = hw;
+    const h = hw.hourly;
+    let nowI = h.time.findIndex((t) => t > hw.current.time.slice(0, 13) + ":00") - 1;
+    if (nowI < 0) nowI = h.time.findIndex((t) => t >= hw.current.time.slice(0, 13) + ":00");
+    const from = Math.max(0, nowI - PAST_H), to = Math.min(h.time.length - 1, nowI + NEXT_H);
+    const idx = []; for (let i = from; i <= to; i++) idx.push(i);
+    const nowPos = nowI - from;
+    const labels = idx.map((i) => { const t = h.time[i]; return t.slice(11, 13) === "00" ? [hhmm(t), cap(fmtDate(t, { weekday: "short", day: "numeric" }))] : hhmm(t); });
+
+    // Ancho del lienzo: ~26 px por hora, al menos el ancho visible
+    const scroller = $("#hourlyScroll"), inner = $("#hourlyInner");
+    inner.style.width = Math.max(scroller.clientWidth, idx.length * PX_PER_HOUR) + "px";
+
+    const past = (c) => c.p0DataIndex < nowPos;
     makeChart("hourlyChart", {
       data: {
         labels,
         datasets: [
           { type: "line", label: "Temperatura (°C)", data: idx.map((i) => h.temperature_2m[i]), borderColor: COLORS.warm, yAxisID: "y", fill: true,
-            backgroundColor: (c) => gradient(c.chart.ctx, c.chart.chartArea, "rgba(249,115,22,0.35)", "rgba(249,115,22,0)"), order: 1 },
+            segment: { borderColor: (c) => (past(c) ? "rgba(249,115,22,0.55)" : undefined) },
+            backgroundColor: (c) => gradient(c.chart.ctx, c.chart.chartArea, "rgba(249,115,22,0.30)", "rgba(249,115,22,0)"), order: 1 },
           { type: "line", label: "Sensación (°C)", data: idx.map((i) => h.apparent_temperature[i]), borderColor: "rgba(245,158,11,0.8)", borderDash: [5, 5], borderWidth: 1.6, yAxisID: "y", order: 2 },
-          { type: "bar", label: "Prob. lluvia (%)", data: idx.map((i) => h.precipitation_probability[i]), backgroundColor: "rgba(37,99,235,0.45)", hoverBackgroundColor: COLORS.rain, borderRadius: 4, yAxisID: "y1", order: 3,
-            precip: idx.map((i) => h.precipitation[i]) },
+          { type: "bar", label: "Prob. lluvia (%)", data: idx.map((i) => h.precipitation_probability[i]), yAxisID: "y1", order: 3, borderRadius: 4,
+            backgroundColor: idx.map((_, k) => (k < nowPos ? "rgba(37,99,235,0.22)" : "rgba(37,99,235,0.45)")), hoverBackgroundColor: COLORS.rain },
         ],
       },
       options: {
+        animation: { duration: 500 },
         scales: {
-          x: { grid: { display: false }, ticks: xTicks(16) },
+          x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: Math.ceil(idx.length / 3) } },
           y: { title: axisTitle("°C"), grace: "10%" },
           y1: { position: "right", min: 0, max: 100, grid: { display: false }, title: axisTitle("% lluvia") },
         },
         plugins: {
-          nowLine: { index: 0, label: "Ahora" },
+          nowLine: { index: nowPos, label: "Ahora" },
           tooltip: { callbacks: {
-            title: (it) => { const t = h.time[idx[it[0].dataIndex]]; return cap(fmtDate(t, { weekday: "long", day: "numeric" })) + " · " + hhmm(t); },
+            title: (it) => { const t = h.time[idx[it[0].dataIndex]]; return cap(fmtDate(t, { weekday: "long", day: "numeric" })) + " · " + hhmm(t) + (it[0].dataIndex < nowPos ? " (pasado)" : ""); },
             afterBody: (it) => { const i = idx[it[0].dataIndex]; return [`Lluvia: ${fmt(h.precipitation[i], 1)} mm`, `Humedad: ${fmt(h.relative_humidity_2m[i])}%`, `Cielo: ${wmo(h.weather_code[i], !!h.is_day[i]).text}`]; },
           } },
         },
       },
     });
+
+    // Posición inicial: "Ahora" cerca del borde izquierdo, con unas horas pasadas visibles
+    requestAnimationFrame(() => {
+      const x = charts.hourlyChart.scales.x.getPixelForValue(nowPos);
+      scroller.scrollLeft = Math.max(0, x - scroller.clientWidth * 0.18);
+      updateScrollHints();
+    });
+  }
+
+  function updateScrollHints() {
+    const sc = $("#hourlyScroll");
+    $("#hourlyBack").disabled = sc.scrollLeft <= 2;
+    $("#hourlyFwd").disabled = sc.scrollLeft >= sc.scrollWidth - sc.clientWidth - 2;
+  }
+
+  function setupHourlyScroll() {
+    const sc = $("#hourlyScroll");
+    const step = () => sc.clientWidth * 0.6;
+    $("#hourlyBack").addEventListener("click", () => sc.scrollBy({ left: -step(), behavior: "smooth" }));
+    $("#hourlyFwd").addEventListener("click", () => sc.scrollBy({ left: step(), behavior: "smooth" }));
+    $("#hourlyNow").addEventListener("click", () => {
+      if (!charts.hourlyChart) return;
+      const nowPos = charts.hourlyChart.options.plugins.nowLine.index;
+      sc.scrollTo({ left: Math.max(0, charts.hourlyChart.scales.x.getPixelForValue(nowPos) - sc.clientWidth * 0.18), behavior: "smooth" });
+    });
+    sc.addEventListener("scroll", updateScrollHints, { passive: true });
+    // Arrastrar con el mouse para desplazar
+    let down = false, startX = 0, startLeft = 0;
+    sc.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") return; down = true; startX = e.clientX; startLeft = sc.scrollLeft; sc.classList.add("dragging"); });
+    window.addEventListener("pointermove", (e) => { if (down) sc.scrollLeft = startLeft - (e.clientX - startX); });
+    window.addEventListener("pointerup", () => { down = false; sc.classList.remove("dragging"); });
+    let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => hourlyData && renderHourly(hourlyData), 200); });
   }
 
   // ---------- Render: diario ----------
@@ -651,14 +704,16 @@
     // Pronóstico + actual (crítico)
     Promise.allSettled([pF, pO]).then(([f, o]) => {
       if (token !== loadToken) return;
-      if (f.status !== "fulfilled") { toast("No se pudo cargar el pronóstico: " + f.reason.message); ["hourlyChart", "dailyChart", "balanceChart", "soilChart"].forEach((id) => chartMessage(id, "No disponible")); return; }
+      if (f.status !== "fulfilled") { toast("No se pudo cargar el pronóstico: " + f.reason.message); ["dailyChart", "balanceChart", "soilChart"].forEach((id) => chartMessage(id, "No disponible")); return; }
       cache.forecast = f.value;
       let owm = null;
       if (o.status === "fulfilled") owm = o.value;
       else if (key) toast(o.reason.status === 401 ? "OpenWeather rechazó la API key. Mostrando datos de Open-Meteo." : "OpenWeather no respondió. Usando Open-Meteo.");
-      renderCurrent(f.value, owm); renderHourly(f.value); renderDaily(f.value); renderBalance(f.value); renderSoil(f.value);
+      renderCurrent(f.value, owm); renderDaily(f.value); renderBalance(f.value); renderSoil(f.value);
       if (cache.flood) renderRiver();
     });
+
+    api.hourlyWindow(c).then((hw) => token === loadToken && renderHourly(hw)).catch(() => token === loadToken && chartMessage("hourlyChart", "Pronóstico horario no disponible"));
 
     api.air(c).then((a) => token === loadToken && renderAir(a)).catch(() => {
       if (token !== loadToken) return;
@@ -767,7 +822,7 @@
     return DEFAULT_CITY;
   }
 
-  setupSearch(); setupChips();
+  setupSearch(); setupChips(); setupHourlyScroll();
   bindSeg("#riverRange", (r) => { riverRange = r; renderRiver(); });
   bindSeg("#histRange", (r) => { histRange = r; renderHistory(); });
   loadCity(initialCity(), { push: false });
