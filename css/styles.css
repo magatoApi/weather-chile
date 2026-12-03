@@ -137,7 +137,7 @@ main { padding: 26px 0 10px; display: grid; gap: 22px; }
 .current-icon { font-size: 84px; color: var(--sun); filter: drop-shadow(0 10px 30px rgba(255,195,92,.35)); width: 110px; text-align: center; }
 .current-temp { font-family: var(--display); font-size: clamp(4rem, 9vw, 6.2rem); font-weight: 600; line-height: .9; letter-spacing: -0.05em; }
 .current-temp sup { font-size: .32em; color: var(--muted); margin-left: 4px; vertical-align: top; position: relative; top: .5em; letter-spacing: 0; }
-.current-desc { font-size: 1.2rem; font-weight: 500; margin: 8px 0 2px; text-transform: capitalize; }
+.current-desc { font-size: 1.2rem; font-weight: 500; margin: 8px 0 2px; }
 .hilo { margin-left: auto; display: grid; gap: 10px; }
 .hilo div { display: flex; flex-direction: column; align-items: flex-end; }
 .hilo strong { font-family: var(--display); font-size: 1.6rem; font-weight: 600; }
@@ -166,6 +166,8 @@ main { padding: 26px 0 10px; display: grid; gap: 22px; }
 #sunDot { fill: var(--sun); filter: drop-shadow(0 0 8px var(--sun)); }
 
 /* Charts */
+.card.river-card { display: flex; flex-direction: column; }
+.river-card .chart-wrap { flex: 1; min-height: 340px; }
 .chart-wrap { position: relative; height: 280px; }
 .chart-wrap.tall { height: 340px; }
 

@@ -259,10 +259,10 @@
     $("#srcBadge").textContent = owm ? "OpenWeather" : "Open-Meteo";
     $("#curIcon").className = "wi current-icon " + v.icon;
     $("#curTemp").textContent = fmt(v.temp);
-    $("#curDesc").textContent = v.desc || "—";
+    $("#curDesc").textContent = v.desc ? cap(v.desc) : "—";
     $("#curFeels").textContent = `Sensación térmica ${fmt(v.feels)}°`;
-    $("#curMax").textContent = fmt(d.temperature_2m_max[0]) + "°";
-    $("#curMin").textContent = fmt(d.temperature_2m_min[0]) + "°";
+    $("#curMax").textContent = fmt(Math.max(d.temperature_2m_max[0], v.temp)) + "°";
+    $("#curMin").textContent = fmt(Math.min(d.temperature_2m_min[0], v.temp)) + "°";
     $("#locTime").textContent = cap(fmtDate(c.time, { weekday: "long", day: "numeric", month: "long" })) + ` · ${hhmm(c.time)} hora local`;
 
     const uv = h.uv_index?.[hi];
@@ -683,9 +683,10 @@
     if (typeof L === "undefined") return;
     if (!map) {
       map = L.map("map", { zoomControl: false, attributionControl: true, scrollWheelZoom: false }).setView([c.lat, c.lon], 10);
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-        maxZoom: 18, subdomains: "abcd", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a>',
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 16, attribution: "Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap",
       }).addTo(map);
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, pane: "overlayPane" }).addTo(map);
       L.control.zoom({ position: "bottomright" }).addTo(map);
     } else map.flyTo([c.lat, c.lon], 10, { duration: 1.2 });
     if (marker) marker.remove();
