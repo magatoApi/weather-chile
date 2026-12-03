@@ -17,6 +17,7 @@
     { name: "La Serena", region: "Región de Coquimbo", lat: -29.9027, lon: -71.2519 },
     { name: "Valparaíso", region: "Región de Valparaíso", lat: -33.0472, lon: -71.6127 },
     { name: "Santiago", region: "Región Metropolitana", lat: -33.4489, lon: -70.6693 },
+    { name: "Maipú", region: "Región Metropolitana", lat: -33.5106, lon: -70.7572 },
     { name: "Talca", region: "Región del Maule", lat: -35.4264, lon: -71.6554 },
     { name: "Concepción", region: "Región del Biobío", lat: -36.8201, lon: -73.0444 },
     { name: "Temuco", region: "Región de La Araucanía", lat: -38.7359, lon: -72.5904 },
@@ -734,7 +735,7 @@
   }
 
   function setupChips() {
-    const names = ["Pitrufquén", "Temuco", "Villarrica", "Valdivia", "Puerto Montt", "Concepción", "Santiago", "Valparaíso", "La Serena", "Antofagasta", "Arica", "Coyhaique", "Punta Arenas"];
+    const names = ["Pitrufquén", "Maipú", "Temuco", "Villarrica", "Valdivia", "Puerto Montt", "Concepción", "Santiago", "Valparaíso", "La Serena", "Antofagasta", "Arica", "Coyhaique", "Punta Arenas"];
     const el = $("#chips");
     el.innerHTML = names.map((n) => `<button class="chip" data-name="${n}">${n}</button>`).join("") + `<button class="chip" id="geoChip">◎ Mi ubicación</button>`;
     el.addEventListener("click", (e) => {
