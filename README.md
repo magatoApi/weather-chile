@@ -33,12 +33,21 @@ python3 -m http.server 8080
 # abrir http://localhost:8080
 ```
 
-## API key de OpenWeather (opcional)
+## Publicación y API key de OpenWeather
 
-Todo funciona sin llaves gracias a Open-Meteo. Si quieres que la condición actual venga de OpenWeather:
+El sitio se publica en GitHub Pages con el workflow `.github/workflows/deploy.yml` en cada push a `main`.
 
-- **Recomendado:** abre la web, pulsa ⚙ y pega tu API key. Se guarda solo en tu navegador (`localStorage`).
-- **Alternativa:** ponla en `js/config.js`. Ojo: en un sitio estático cualquiera que vea la página o el repositorio puede leerla.
+La condición actual viene de **OpenWeather** cuando hay API key; si no, de Open-Meteo. La llave **no está en el código**:
+
+1. En el repositorio: *Settings → Secrets and variables → Actions → New repository secret*
+   - Nombre: `OPENWEATHER_API_KEY`
+   - Valor: tu API key
+2. *Settings → Pages → Build and deployment → Source:* **GitHub Actions**
+3. Ejecuta el workflow (*Actions → Publicar en GitHub Pages → Run workflow*) o haz un push.
+
+El workflow inserta la llave en `js/config.js` solo en la copia publicada. Como es un sitio estático, la llave sigue siendo visible en las peticiones del navegador; para ocultarla por completo haría falta un proxy en servidor (por ejemplo un Cloudflare Worker).
+
+También se puede pegar una llave desde el botón ⚙ de la web; esa tiene prioridad y se guarda solo en ese navegador.
 
 ## Notas sobre los datos
 

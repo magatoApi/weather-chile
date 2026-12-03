@@ -1,0 +1,44 @@
+name: Publicar en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # La API key vive como secreto del repositorio (Settings → Secrets and variables → Actions →
+      # OPENWEATHER_API_KEY) y se inyecta solo en la copia que se publica. Nunca queda en el código fuente.
+      - name: Inyectar API key de OpenWeather
+        env:
+          OPENWEATHER_API_KEY: ${{ secrets.OPENWEATHER_API_KEY }}
+        run: |
+          if [ -z "$OPENWEATHER_API_KEY" ]; then
+            echo "::warning::El secreto OPENWEATHER_API_KEY no está configurado; se publica usando solo Open-Meteo."
+          else
+            sed -i "s|OPENWEATHER_API_KEY: \"\"|OPENWEATHER_API_KEY: \"${OPENWEATHER_API_KEY}\"|" js/config.js
+            grep -q "OPENWEATHER_API_KEY: \"\"" js/config.js && { echo "::error::No se pudo inyectar la API key"; exit 1; } || echo "API key inyectada."
+          fi
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4
