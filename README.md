@@ -47,8 +47,6 @@ La condición actual viene de **OpenWeather** cuando hay API key; si no, de Open
 
 El workflow inserta la llave en `js/config.js` solo en la copia publicada. Como es un sitio estático, la llave sigue siendo visible en las peticiones del navegador; para ocultarla por completo haría falta un proxy en servidor (por ejemplo un Cloudflare Worker).
 
-También se puede pegar una llave desde el botón ⚙ de la web; esa tiene prioridad y se guarda solo en ese navegador.
-
 ## Notas sobre los datos
 
 - El histórico (ERA5) tiene un desfase de ~5 días.

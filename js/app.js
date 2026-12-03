@@ -8,7 +8,6 @@
   const CFG = window.WEATHER_CONFIG || {};
   const DEFAULT_CITY = CFG.DEFAULT_CITY || { name: "Pitrufquén", region: "Región de La Araucanía", lat: -38.9833, lon: -72.6333 };
   const TZ = "America/Santiago";
-  const LS_KEY = "clima-chile.owm-key";
 
   const PRESETS = [
     { name: "Arica", region: "Región de Arica y Parinacota", lat: -18.4783, lon: -70.3126 },
@@ -30,9 +29,9 @@
   ];
 
   const COLORS = {
-    text: "#e9edf6", muted: "#8b94aa", grid: "rgba(255,255,255,0.06)",
-    warm: "#ff8a5b", hot: "#ff5e7a", cool: "#60b4ff", rain: "#4f8cff",
-    river: "#2dd4bf", leaf: "#8bd17c", sun: "#ffc35c", violet: "#a78bfa",
+    text: "#0f172a", muted: "#64748b", grid: "rgba(15,23,42,0.07)",
+    warm: "#f97316", hot: "#e11d48", cool: "#3b82f6", rain: "#2563eb",
+    river: "#0d9488", leaf: "#16a34a", sun: "#f59e0b", violet: "#7c3aed",
   };
 
   // ---------- Utilidades ----------
@@ -113,10 +112,10 @@
 
   function setMood(code, isDay) {
     const root = document.documentElement.style;
-    let g1 = "#1d4f91", g2 = "#0b2546", accent = "rgba(255,195,92,0.30)";
-    if (!isDay) { g1 = "#1c1650"; g2 = "#0a1030"; accent = "rgba(167,139,250,0.25)"; }
-    else if (code >= 51) { g1 = "#16365a"; g2 = "#0c1c34"; accent = "rgba(79,140,255,0.30)"; }
-    else if (code >= 2) { g1 = "#243552"; g2 = "#101a30"; accent = "rgba(147,197,253,0.22)"; }
+    let g1 = "#bfdbfe", g2 = "#fde7c8", accent = "rgba(245,158,11,0.22)";
+    if (!isDay) { g1 = "#c7d2fe"; g2 = "#e0e7ff"; accent = "rgba(124,58,237,0.16)"; }
+    else if (code >= 51) { g1 = "#bfd3ea"; g2 = "#dbe5f1"; accent = "rgba(37,99,235,0.18)"; }
+    else if (code >= 2) { g1 = "#cfdcec"; g2 = "#e6edf6"; accent = "rgba(100,116,139,0.16)"; }
     root.setProperty("--g1", g1); root.setProperty("--g2", g2); root.setProperty("--accent", accent);
   }
 
@@ -129,13 +128,13 @@
   Chart.defaults.plugins.legend.labels.boxWidth = 8;
   Chart.defaults.plugins.legend.labels.boxHeight = 8;
   Chart.defaults.plugins.legend.labels.padding = 16;
-  Chart.defaults.plugins.tooltip.backgroundColor = "rgba(15,22,38,0.96)";
-  Chart.defaults.plugins.tooltip.borderColor = "rgba(255,255,255,0.1)";
+  Chart.defaults.plugins.tooltip.backgroundColor = "rgba(255,255,255,0.97)";
+  Chart.defaults.plugins.tooltip.borderColor = "rgba(15,23,42,0.1)";
   Chart.defaults.plugins.tooltip.borderWidth = 1;
   Chart.defaults.plugins.tooltip.padding = 12;
   Chart.defaults.plugins.tooltip.cornerRadius = 10;
   Chart.defaults.plugins.tooltip.titleColor = COLORS.text;
-  Chart.defaults.plugins.tooltip.bodyColor = "#c8cfdd";
+  Chart.defaults.plugins.tooltip.bodyColor = "#334155";
   Chart.defaults.plugins.tooltip.titleFont = { weight: "600" };
   Chart.defaults.elements.point.radius = 0;
   Chart.defaults.elements.point.hoverRadius = 5;
@@ -155,7 +154,7 @@
       const { top, bottom } = chart.chartArea;
       const ctx = chart.ctx;
       ctx.save();
-      ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(15,23,42,0.35)"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom); ctx.stroke();
       ctx.setLineDash([]); ctx.fillStyle = COLORS.text; ctx.font = "600 10.5px Inter"; ctx.textAlign = "center";
       ctx.fillText(opts.label || "Hoy", x, top - 6);
@@ -299,9 +298,9 @@
         labels,
         datasets: [
           { type: "line", label: "Temperatura (°C)", data: idx.map((i) => h.temperature_2m[i]), borderColor: COLORS.warm, yAxisID: "y", fill: true,
-            backgroundColor: (c) => gradient(c.chart.ctx, c.chart.chartArea, "rgba(255,138,91,0.35)", "rgba(255,138,91,0)"), order: 1 },
-          { type: "line", label: "Sensación (°C)", data: idx.map((i) => h.apparent_temperature[i]), borderColor: "rgba(255,195,92,0.8)", borderDash: [5, 5], borderWidth: 1.6, yAxisID: "y", order: 2 },
-          { type: "bar", label: "Prob. lluvia (%)", data: idx.map((i) => h.precipitation_probability[i]), backgroundColor: "rgba(79,140,255,0.45)", hoverBackgroundColor: COLORS.rain, borderRadius: 4, yAxisID: "y1", order: 3,
+            backgroundColor: (c) => gradient(c.chart.ctx, c.chart.chartArea, "rgba(249,115,22,0.35)", "rgba(249,115,22,0)"), order: 1 },
+          { type: "line", label: "Sensación (°C)", data: idx.map((i) => h.apparent_temperature[i]), borderColor: "rgba(245,158,11,0.8)", borderDash: [5, 5], borderWidth: 1.6, yAxisID: "y", order: 2 },
+          { type: "bar", label: "Prob. lluvia (%)", data: idx.map((i) => h.precipitation_probability[i]), backgroundColor: "rgba(37,99,235,0.45)", hoverBackgroundColor: COLORS.rain, borderRadius: 4, yAxisID: "y1", order: 3,
             precip: idx.map((i) => h.precipitation[i]) },
         ],
       },
@@ -341,9 +340,9 @@
         labels: d.time.map((t) => cap(fmtDate(t, { weekday: "short", day: "numeric" }))),
         datasets: [
           { type: "line", label: "Máxima (°C)", data: d.temperature_2m_max, borderColor: COLORS.warm, yAxisID: "y", fill: "+1",
-            backgroundColor: "rgba(255,138,91,0.12)", pointRadius: 3, pointBackgroundColor: COLORS.warm },
+            backgroundColor: "rgba(249,115,22,0.12)", pointRadius: 3, pointBackgroundColor: COLORS.warm },
           { type: "line", label: "Mínima (°C)", data: d.temperature_2m_min, borderColor: COLORS.cool, yAxisID: "y", pointRadius: 3, pointBackgroundColor: COLORS.cool },
-          { type: "bar", label: "Precipitación (mm)", data: d.precipitation_sum, backgroundColor: "rgba(79,140,255,0.5)", hoverBackgroundColor: COLORS.rain, borderRadius: 5, yAxisID: "y1", maxBarThickness: 26 },
+          { type: "bar", label: "Precipitación (mm)", data: d.precipitation_sum, backgroundColor: "rgba(37,99,235,0.5)", hoverBackgroundColor: COLORS.rain, borderRadius: 5, yAxisID: "y1", maxBarThickness: 26 },
         ],
       },
       options: {
@@ -365,8 +364,8 @@
       data: {
         labels: d.time.map((t) => fmtDate(t, { day: "numeric", month: "short" })),
         datasets: [
-          { type: "bar", label: "Precipitación (mm)", data: d.precipitation_sum, backgroundColor: "rgba(79,140,255,0.6)", borderRadius: 4, maxBarThickness: 18 },
-          { type: "bar", label: "ET₀ (mm)", data: d.et0_fao_evapotranspiration.map((v) => (v == null ? null : -v)), backgroundColor: "rgba(255,195,92,0.55)", borderRadius: 4, maxBarThickness: 18 },
+          { type: "bar", label: "Precipitación (mm)", data: d.precipitation_sum, backgroundColor: "rgba(37,99,235,0.6)", borderRadius: 4, maxBarThickness: 18 },
+          { type: "bar", label: "ET₀ (mm)", data: d.et0_fao_evapotranspiration.map((v) => (v == null ? null : -v)), backgroundColor: "rgba(245,158,11,0.55)", borderRadius: 4, maxBarThickness: 18 },
           { type: "line", label: "Balance acumulado (mm)", data: bal, borderColor: COLORS.river, pointRadius: 2.5, pointBackgroundColor: COLORS.river },
         ],
       },
@@ -409,13 +408,13 @@
     const nowI = tIdx - from;
     const ds = [];
     if (d.river_discharge_p75 && d.river_discharge_p75.some((v) => v != null)) {
-      ds.push({ type: "line", label: "Rango p25–p75 (ensamble)", data: sl(d.river_discharge_p75), borderWidth: 0, fill: "+1", backgroundColor: "rgba(45,212,191,0.18)", pointRadius: 0 });
+      ds.push({ type: "line", label: "Rango p25–p75 (ensamble)", data: sl(d.river_discharge_p75), borderWidth: 0, fill: "+1", backgroundColor: "rgba(13,148,136,0.18)", pointRadius: 0 });
       ds.push({ type: "line", label: "_p25", data: sl(d.river_discharge_p25), borderWidth: 0, pointRadius: 0 });
-      ds.push({ type: "line", label: "Máximo ensamble", data: sl(d.river_discharge_max), borderColor: "rgba(45,212,191,0.45)", borderDash: [3, 4], borderWidth: 1.2 });
+      ds.push({ type: "line", label: "Máximo ensamble", data: sl(d.river_discharge_max), borderColor: "rgba(13,148,136,0.45)", borderDash: [3, 4], borderWidth: 1.2 });
     }
     ds.push({
       type: "line", label: "Caudal (m³/s)", data: q, borderColor: COLORS.river, fill: "origin",
-      backgroundColor: (c) => gradient(c.chart.ctx, c.chart.chartArea, "rgba(45,212,191,0.28)", "rgba(45,212,191,0)"),
+      backgroundColor: (c) => gradient(c.chart.ctx, c.chart.chartArea, "rgba(13,148,136,0.28)", "rgba(13,148,136,0)"),
       segment: { borderDash: (c) => (c.p0DataIndex >= nowI ? [6, 5] : undefined) },
     });
     makeChart("riverChart", {
@@ -493,9 +492,9 @@
       data: {
         labels: h.time.map((t) => (t.slice(11, 13) === "00" ? cap(fmtDate(t, { weekday: "short", day: "numeric" })) : hhmm(t))),
         datasets: [
-          { label: "MP2,5", data: h.pm2_5, borderColor: COLORS.hot, fill: true, backgroundColor: (x) => gradient(x.chart.ctx, x.chart.chartArea, "rgba(255,94,122,0.3)", "rgba(255,94,122,0)") },
+          { label: "MP2,5", data: h.pm2_5, borderColor: COLORS.hot, fill: true, backgroundColor: (x) => gradient(x.chart.ctx, x.chart.chartArea, "rgba(225,29,72,0.3)", "rgba(225,29,72,0)") },
           { label: "MP10", data: h.pm10, borderColor: COLORS.sun, borderWidth: 1.8 },
-          { label: "Norma diaria MP2,5 (50)", data: h.time.map(() => 50), borderColor: "rgba(255,255,255,0.3)", borderDash: [6, 6], borderWidth: 1 },
+          { label: "Norma diaria MP2,5 (50)", data: h.time.map(() => 50), borderColor: "rgba(15,23,42,0.35)", borderDash: [6, 6], borderWidth: 1 },
         ],
       },
       options: {
@@ -551,9 +550,9 @@
       data: {
         labels: series.map(labelOf),
         datasets: [
-          { type: "line", label: histRange > 365 ? "Máxima (prom. semanal)" : "Máxima (°C)", data: series.map((r) => r.max), borderColor: COLORS.warm, fill: "+1", backgroundColor: "rgba(255,138,91,0.12)", borderWidth: 1.8, yAxisID: "y" },
+          { type: "line", label: histRange > 365 ? "Máxima (prom. semanal)" : "Máxima (°C)", data: series.map((r) => r.max), borderColor: COLORS.warm, fill: "+1", backgroundColor: "rgba(249,115,22,0.12)", borderWidth: 1.8, yAxisID: "y" },
           { type: "line", label: histRange > 365 ? "Mínima (prom. semanal)" : "Mínima (°C)", data: series.map((r) => r.min), borderColor: COLORS.cool, borderWidth: 1.8, yAxisID: "y" },
-          { type: "bar", label: histRange > 365 ? "Precipitación semanal (mm)" : "Precipitación (mm)", data: series.map((r) => r.p), backgroundColor: "rgba(79,140,255,0.55)", hoverBackgroundColor: COLORS.rain, borderRadius: 3, yAxisID: "y1" },
+          { type: "bar", label: histRange > 365 ? "Precipitación semanal (mm)" : "Precipitación (mm)", data: series.map((r) => r.p), backgroundColor: "rgba(37,99,235,0.55)", hoverBackgroundColor: COLORS.rain, borderRadius: 3, yAxisID: "y1" },
         ],
       },
       options: {
@@ -582,9 +581,9 @@
       data: {
         labels: ref.map((md) => fmtDate("2001-" + md, { day: "numeric", month: "short" })),
         datasets: [
-          { label: String(Y), data: cur, borderColor: COLORS.rain, borderWidth: 2.6, fill: true, backgroundColor: (c) => gradient(c.chart.ctx, c.chart.chartArea, "rgba(79,140,255,0.28)", "rgba(79,140,255,0)") },
-          { label: String(Y - 1), data: prev, borderColor: "rgba(233,237,246,0.6)", borderWidth: 1.6, borderDash: [5, 4] },
-          { label: String(Y - 2), data: prev2, borderColor: "rgba(139,148,170,0.45)", borderWidth: 1.2, borderDash: [2, 4] },
+          { label: String(Y), data: cur, borderColor: COLORS.rain, borderWidth: 2.6, fill: true, backgroundColor: (c) => gradient(c.chart.ctx, c.chart.chartArea, "rgba(37,99,235,0.28)", "rgba(37,99,235,0)") },
+          { label: String(Y - 1), data: prev, borderColor: "rgba(51,65,85,0.6)", borderWidth: 1.6, borderDash: [5, 4] },
+          { label: String(Y - 2), data: prev2, borderColor: "rgba(100,116,139,0.45)", borderWidth: 1.2, borderDash: [2, 4] },
         ],
       },
       options: {
@@ -616,7 +615,7 @@
         datasets: [
           { type: "line", label: "Máx. media (°C)", data: months.map((m) => mean(m.max)), borderColor: COLORS.warm, pointRadius: 3, pointBackgroundColor: COLORS.warm, yAxisID: "y" },
           { type: "line", label: "Mín. media (°C)", data: months.map((m) => mean(m.min)), borderColor: COLORS.cool, pointRadius: 3, pointBackgroundColor: COLORS.cool, yAxisID: "y" },
-          { type: "bar", label: "Lluvia mensual (mm)", data: pAvg, backgroundColor: "rgba(79,140,255,0.5)", hoverBackgroundColor: COLORS.rain, borderRadius: 6, yAxisID: "y1" },
+          { type: "bar", label: "Lluvia mensual (mm)", data: pAvg, backgroundColor: "rgba(37,99,235,0.5)", hoverBackgroundColor: COLORS.rain, borderRadius: 6, yAxisID: "y1" },
         ],
       },
       options: {
@@ -645,7 +644,7 @@
     setLoading();
     updateMap(c);
 
-    const key = getKey();
+    const key = CFG.OPENWEATHER_API_KEY || "";
     const pF = api.forecast(c), pO = key ? api.owm(c, key) : Promise.resolve(null);
 
     // Pronóstico + actual (crítico)
@@ -655,7 +654,7 @@
       cache.forecast = f.value;
       let owm = null;
       if (o.status === "fulfilled") owm = o.value;
-      else if (key) toast(o.reason.status === 401 ? "La API key de OpenWeather no es válida o aún no está activa (puede tardar hasta 2 h). Usando Open-Meteo." : "OpenWeather no respondió. Usando Open-Meteo.");
+      else if (key) toast(o.reason.status === 401 ? "OpenWeather rechazó la API key. Mostrando datos de Open-Meteo." : "OpenWeather no respondió. Usando Open-Meteo.");
       renderCurrent(f.value, owm); renderHourly(f.value); renderDaily(f.value); renderBalance(f.value); renderSoil(f.value);
       if (cache.flood) renderRiver();
     });
@@ -683,10 +682,10 @@
     if (typeof L === "undefined") return;
     if (!map) {
       map = L.map("map", { zoomControl: false, attributionControl: true, scrollWheelZoom: false }).setView([c.lat, c.lon], 10);
-      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
         maxZoom: 16, attribution: "Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap",
       }).addTo(map);
-      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, pane: "overlayPane" }).addTo(map);
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, pane: "overlayPane" }).addTo(map);
       L.control.zoom({ position: "bottomright" }).addTo(map);
       // El contenedor del mapa cambia de alto cuando terminan de cargar las tarjetas
       new ResizeObserver(() => map.invalidateSize()).observe(document.getElementById("map"));
@@ -752,18 +751,6 @@
   }
 
   // ---------- Configuración ----------
-  function getKey() { try { return localStorage.getItem(LS_KEY) || CFG.OPENWEATHER_API_KEY || ""; } catch { return CFG.OPENWEATHER_API_KEY || ""; } }
-  function setupSettings() {
-    const dlg = $("#settings"), input = $("#owmKey");
-    $("#settingsBtn").addEventListener("click", () => { input.value = getKey(); dlg.showModal(); });
-    dlg.addEventListener("close", () => {
-      try {
-        if (dlg.returnValue === "save") { const v = input.value.trim(); if (v) localStorage.setItem(LS_KEY, v); else localStorage.removeItem(LS_KEY); toast(v ? "API key guardada en este navegador." : "API key eliminada."); loadCity(city, { push: false }); }
-        else if (dlg.returnValue === "clear") { localStorage.removeItem(LS_KEY); toast("API key eliminada."); loadCity(city, { push: false }); }
-      } catch { toast("No se pudo guardar la configuración en este navegador."); }
-    });
-  }
-
   function bindSeg(id, set) {
     $(id).addEventListener("click", (e) => {
       const b = e.target.closest("button[data-r]"); if (!b) return;
@@ -779,7 +766,7 @@
     return DEFAULT_CITY;
   }
 
-  setupSearch(); setupChips(); setupSettings();
+  setupSearch(); setupChips();
   bindSeg("#riverRange", (r) => { riverRange = r; renderRiver(); });
   bindSeg("#histRange", (r) => { histRange = r; renderHistory(); });
   loadCity(initialCity(), { push: false });

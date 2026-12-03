@@ -27,9 +27,6 @@
         <input id="searchInput" type="text" placeholder="Buscar ciudad o comuna de Chile…" autocomplete="off" />
         <ul class="search-results" id="searchResults" hidden></ul>
       </div>
-      <button class="icon-btn" id="settingsBtn" title="Configuración" aria-label="Configuración">
-        <svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-1.6-8h3.2l.5 2.6a8 8 0 0 1 1.8 1l2.5-.9 1.6 2.8-2 1.7a8 8 0 0 1 0 2.1l2 1.7-1.6 2.8-2.5-.9a8 8 0 0 1-1.8 1l-.5 2.6h-3.2l-.5-2.6a8 8 0 0 1-1.8-1l-2.5.9-1.6-2.8 2-1.7a8 8 0 0 1 0-2.1l-2-1.7 1.6-2.8 2.5.9a8 8 0 0 1 1.8-1z"/></svg>
-      </button>
     </div>
     <div class="container chips" id="chips"></div>
   </header>
@@ -149,23 +146,8 @@
   </main>
 
   <footer class="container footer">
-    <p>Datos: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> (pronóstico, ERA5, GloFAS, CAMS) · <a href="https://openweathermap.org" target="_blank" rel="noopener">OpenWeather</a> (condición actual, opcional) · Mapa © Esri, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
+    <p>Datos: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> (pronóstico, ERA5, GloFAS, CAMS) · <a href="https://openweathermap.org" target="_blank" rel="noopener">OpenWeather</a> (condición actual) · Mapa © Esri, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
   </footer>
-
-  <!-- Settings modal -->
-  <dialog id="settings" class="modal">
-    <form method="dialog">
-      <h3>Configuración</h3>
-      <p class="muted">La plataforma funciona sin llave usando Open-Meteo. Si agregas una API key de OpenWeather, la condición actual y su descripción vendrán de OpenWeather. La llave se guarda solo en este navegador.</p>
-      <label for="owmKey">API key de OpenWeather</label>
-      <input id="owmKey" type="password" placeholder="Pega tu API key" autocomplete="off" />
-      <div class="modal-actions">
-        <button value="clear" class="btn ghost" id="clearKey">Quitar</button>
-        <button value="cancel" class="btn ghost">Cancelar</button>
-        <button value="save" class="btn" id="saveKey">Guardar</button>
-      </div>
-    </form>
-  </dialog>
 
   <div class="toast" id="toast" hidden></div>
 
