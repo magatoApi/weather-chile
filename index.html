@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clima Chile · Pitrufquén</title>
+  <meta name="description" content="Clima actual, pronóstico, histórico, hidrología y calidad del aire de las ciudades de Chile." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='26' cy='26' r='12' fill='%23ffb547'/><path d='M20 46h26a10 10 0 0 0 0-20 14 14 0 0 0-27 4 8 8 0 0 0 1 16z' fill='%2393c5fd'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/weather-icons/2.0.12/css/weather-icons.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="bg" id="bg"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark"><i class="wi wi-day-cloudy"></i></span>
+        <span class="brand-text">Clima<span>Chile</span></span>
+      </a>
+      <div class="search" id="search">
+        <svg class="search-ico" viewBox="0 0 24 24"><path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.06l4.24 4.24-1.4 1.4-4.24-4.24A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z"/></svg>
+        <input id="searchInput" type="text" placeholder="Buscar ciudad o comuna de Chile…" autocomplete="off" />
+        <ul class="search-results" id="searchResults" hidden></ul>
+      </div>
+      <button class="icon-btn" id="settingsBtn" title="Configuración" aria-label="Configuración">
+        <svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-1.6-8h3.2l.5 2.6a8 8 0 0 1 1.8 1l2.5-.9 1.6 2.8-2 1.7a8 8 0 0 1 0 2.1l2 1.7-1.6 2.8-2.5-.9a8 8 0 0 1-1.8 1l-.5 2.6h-3.2l-.5-2.6a8 8 0 0 1-1.8-1l-2.5.9-1.6-2.8 2-1.7a8 8 0 0 1 0-2.1l-2-1.7 1.6-2.8 2.5.9a8 8 0 0 1 1.8-1z"/></svg>
+      </button>
+    </div>
+    <div class="container chips" id="chips"></div>
+  </header>
+
+  <main class="container">
+    <!-- HERO -->
+    <section class="hero">
+      <article class="card current" id="currentCard">
+        <div class="current-head">
+          <div>
+            <p class="eyebrow" id="locRegion">Región de La Araucanía · Chile</p>
+            <h1 id="locName">Pitrufquén</h1>
+            <p class="muted" id="locTime">—</p>
+          </div>
+          <span class="badge" id="srcBadge">Open-Meteo</span>
+        </div>
+        <div class="current-main">
+          <i class="wi wi-na current-icon" id="curIcon"></i>
+          <div>
+            <div class="current-temp"><span id="curTemp">--</span><sup>°C</sup></div>
+            <p class="current-desc" id="curDesc">Cargando…</p>
+            <p class="muted" id="curFeels">Sensación —</p>
+          </div>
+          <div class="hilo">
+            <div><span class="muted">Máx</span><strong id="curMax">--°</strong></div>
+            <div><span class="muted">Mín</span><strong id="curMin">--°</strong></div>
+          </div>
+        </div>
+        <div class="tiles" id="curTiles"></div>
+      </article>
+      <article class="card map-card">
+        <div id="map"></div>
+        <div class="sun" id="sunBox">
+          <div><i class="wi wi-sunrise"></i><span class="muted">Amanecer</span><strong id="sunrise">--:--</strong></div>
+          <div class="sun-arc"><svg viewBox="0 0 200 100"><path d="M10 95 A90 90 0 0 1 190 95" class="arc-bg"/><path id="sunArc" d="M10 95 A90 90 0 0 1 190 95" class="arc-fg"/><circle id="sunDot" r="6" cx="10" cy="95"/></svg><span class="muted" id="daylen">—</span></div>
+          <div><i class="wi wi-sunset"></i><span class="muted">Atardecer</span><strong id="sunset">--:--</strong></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- HOURLY -->
+    <section class="card">
+      <div class="card-head">
+        <div><h2>Próximas 48 horas</h2><p class="muted">Temperatura, sensación térmica y probabilidad de lluvia</p></div>
+      </div>
+      <div class="chart-wrap tall"><canvas id="hourlyChart"></canvas></div>
+    </section>
+
+    <!-- DAILY -->
+    <section class="card">
+      <div class="card-head">
+        <div><h2>Pronóstico 16 días</h2><p class="muted">Temperaturas extremas y precipitación acumulada diaria</p></div>
+      </div>
+      <div class="days" id="days"></div>
+      <div class="chart-wrap"><canvas id="dailyChart"></canvas></div>
+    </section>
+
+    <!-- HYDRO -->
+    <div class="section-title"><h2>Hidrología e índices pluviales</h2><p class="muted">Caudal del río más cercano (GloFAS), balance hídrico y humedad del suelo</p></div>
+    <section class="grid-2-1">
+      <article class="card">
+        <div class="card-head">
+          <div><h3>Caudal del río</h3><p class="muted" id="riverSub">Descarga diaria m³/s · histórico y pronóstico por ensamble</p></div>
+          <div class="seg" id="riverRange">
+            <button data-r="90" class="on">90 días</button><button data-r="365">1 año</button>
+          </div>
+        </div>
+        <div class="chart-wrap tall"><canvas id="riverChart"></canvas></div>
+      </article>
+      <article class="card stat-col" id="riverStats"></article>
+    </section>
+    <section class="grid-2">
+      <article class="card">
+        <div class="card-head"><div><h3>Balance hídrico</h3><p class="muted">Precipitación vs evapotranspiración (ET₀) · próximos 16 días</p></div></div>
+        <div class="chart-wrap"><canvas id="balanceChart"></canvas></div>
+      </article>
+      <article class="card">
+        <div class="card-head"><div><h3>Humedad del suelo</h3><p class="muted">Contenido volumétrico de agua por profundidad · 7 días</p></div></div>
+        <div class="chart-wrap"><canvas id="soilChart"></canvas></div>
+      </article>
+    </section>
+
+    <!-- AIR -->
+    <div class="section-title"><h2>Calidad del aire</h2><p class="muted">Material particulado y gases · relevante en temporada de calefacción a leña</p></div>
+    <section class="grid-1-2">
+      <article class="card aqi-card" id="aqiCard"></article>
+      <article class="card">
+        <div class="card-head"><div><h3>MP2,5 y MP10</h3><p class="muted">µg/m³ · últimas 24 h y pronóstico</p></div></div>
+        <div class="chart-wrap"><canvas id="airChart"></canvas></div>
+      </article>
+    </section>
+
+    <!-- HISTORY -->
+    <div class="section-title">
+      <h2>Histórico</h2><p class="muted">Reanálisis ERA5 (Copernicus) · los últimos ~5 días aún no están disponibles</p>
+    </div>
+    <section class="card">
+      <div class="card-head">
+        <div><h3>Temperatura y precipitación</h3><p class="muted" id="histSub">—</p></div>
+        <div class="seg" id="histRange">
+          <button data-r="30">30 días</button><button data-r="90" class="on">90 días</button><button data-r="365">1 año</button><button data-r="1826">5 años</button>
+        </div>
+      </div>
+      <div class="records" id="records"></div>
+      <div class="chart-wrap tall"><canvas id="histChart"></canvas></div>
+    </section>
+    <section class="grid-2">
+      <article class="card">
+        <div class="card-head"><div><h3>Lluvia acumulada</h3><p class="muted" id="cumSub">Año en curso vs año anterior (mm)</p></div></div>
+        <div class="chart-wrap"><canvas id="cumChart"></canvas></div>
+      </article>
+      <article class="card">
+        <div class="card-head"><div><h3>Climatología mensual</h3><p class="muted">Promedios de los últimos 5 años</p></div></div>
+        <div class="chart-wrap"><canvas id="climChart"></canvas></div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="container footer">
+    <p>Datos: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> (pronóstico, ERA5, GloFAS, CAMS) · <a href="https://openweathermap.org" target="_blank" rel="noopener">OpenWeather</a> (condición actual, opcional) · Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, © <a href="https://carto.com/" target="_blank" rel="noopener">CARTO</a></p>
+  </footer>
+
+  <!-- Settings modal -->
+  <dialog id="settings" class="modal">
+    <form method="dialog">
+      <h3>Configuración</h3>
+      <p class="muted">La plataforma funciona sin llave usando Open-Meteo. Si agregas una API key de OpenWeather, la condición actual y su descripción vendrán de OpenWeather. La llave se guarda solo en este navegador.</p>
+      <label for="owmKey">API key de OpenWeather</label>
+      <input id="owmKey" type="password" placeholder="Pega tu API key" autocomplete="off" />
+      <div class="modal-actions">
+        <button value="clear" class="btn ghost" id="clearKey">Quitar</button>
+        <button value="cancel" class="btn ghost">Cancelar</button>
+        <button value="save" class="btn" id="saveKey">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
