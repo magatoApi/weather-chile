@@ -688,6 +688,8 @@
       }).addTo(map);
       L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, pane: "overlayPane" }).addTo(map);
       L.control.zoom({ position: "bottomright" }).addTo(map);
+      // El contenedor del mapa cambia de alto cuando terminan de cargar las tarjetas
+      new ResizeObserver(() => map.invalidateSize()).observe(document.getElementById("map"));
     } else map.flyTo([c.lat, c.lon], 10, { duration: 1.2 });
     if (marker) marker.remove();
     if (riverMarker) { riverMarker.remove(); riverMarker = null; }
