@@ -162,8 +162,9 @@ main { padding: 26px 0 10px; display: grid; gap: 22px; }
 #sunDot { fill: var(--sun); filter: drop-shadow(0 0 8px var(--sun)); }
 
 /* Charts */
-.card.river-card { display: flex; flex-direction: column; }
+.card.river-card, .grid-2 > .card, .grid-1-2 > .card:not(.aqi-card) { display: flex; flex-direction: column; }
 .river-card .chart-wrap { flex: 1; min-height: 340px; }
+.grid-2 > .card .chart-wrap, .grid-1-2 > .card .chart-wrap { flex: 1; min-height: 280px; }
 .chart-wrap { position: relative; height: 280px; }
 .chart-wrap.tall { height: 340px; }
 
